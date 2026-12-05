@@ -57,6 +57,7 @@ The model and configuration above are project-provided device details, not a sub
 - [Mainline DTS research for SM6225 / spes](docs/mainline-dts-research.md)
 - [Spes hardware reference matrix](docs/spes-hardware-reference-matrix.md)
 - [SM6225 Mainline implementation and porting plan](docs/sm6225-mainline-porting-plan.md)
+- [Selected Shaddowalker-26 Android Spes tree audit (Android reference only)](docs/android-spes-reference-audit.md)
 - [Spes Android BoardConfig and DTB audit (reference only)](docs/spes-boardconfig-audit.md)
 - [Additional SM6225 reference ports](docs/sm6225-reference-ports.md)
 - [Bring-up checklist and release gate](docs/bringup-status.md)
@@ -98,7 +99,8 @@ For phone-only evidence collection, see [docs/device-inventory.md](docs/device-i
 
 - [SM6225 Mainline kernel project](https://gitlab.postmarketos.org/sm6225-mainline)
 - [postmarketOS SM6225 kernel package](https://pkgs.postmarketos.org/package/edge/postmarketos/aarch64/linux-postmarketos-qcom-sm6225)
-- [Android device tree for Xiaomi Redmi Note 11](https://github.com/Jabiyeff/android_device_xiaomi_spes)
+- [Selected Android device tree: Shaddowalker-26 (branch `sixteen-qpr2`)](https://github.com/Shaddowalker-26/android_device_xiaomi_spes/tree/sixteen-qpr2) — hardware/boot metadata reference only; not a mainline Linux DTS.
+- [Additional Android device tree reference for Xiaomi Redmi Note 11](https://github.com/Jabiyeff/android_device_xiaomi_spes)
 - [Related SM6225 bring-up for Redmi Note 12 4G (`tapas`)](https://github.com/Sype0/pmos-tapas) — reference only, not a drop-in Spes port.
 
 ## License
