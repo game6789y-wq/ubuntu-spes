@@ -33,6 +33,19 @@ class AndroidDtTableTests(unittest.TestCase):
         self.assertEqual(result["entries"][0]["rev"], 2)
         self.assertEqual(result["entries"][0]["fdt"]["version"], 17)
 
+    def test_rejects_entry_payload_overlapping_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "overlap.img"
+            data = bytearray(self.make_image())
+            # Point the payload into the table header; it must not be treated as an FDT.
+            struct.pack_into(">I", data, 36, 0)
+            image.write_bytes(data)
+            result = MODULE.inspect(image)
+        self.assertEqual(
+            result["entries"][0]["fdt_error"],
+            "entry payload overlaps DT table metadata",
+        )
+
     def test_rejects_invalid_magic(self):
         with tempfile.TemporaryDirectory() as directory:
             image = Path(directory) / "bad.img"
