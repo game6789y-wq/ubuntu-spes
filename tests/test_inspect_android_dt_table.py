@@ -12,7 +12,7 @@ SPEC.loader.exec_module(MODULE)
 
 class AndroidDtTableTests(unittest.TestCase):
     def make_image(self):
-        fdt = struct.pack(">10I", 0xD00DFEED, 40, 40, 40, 40, 17, 16, 0, 0, 0)
+        fdt = struct.pack(">10I", 0xD00DFEED, 64, 40, 40, 40, 17, 16, 0, 0, 0) + (b"\\x00" * 24)
         header_size, entry_size, entries_offset = 32, 32, 32
         dt_offset = 64
         total_size = dt_offset + len(fdt)
