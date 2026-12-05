@@ -11,9 +11,10 @@ This is **not** Ubuntu running inside Android, Termux, or a proot container.
 | Area | Status |
 |---|---|
 | Repository and GitHub Actions CI | Working |
-| SM6225 baseline kernel build | Passed (run #52) |
-| Spes DTS candidate compilation | Passed (run #52; compile-only) |
-| Spes DTB candidate in CI artifact | Included (run #52; not hardware-validated) |
+| SM6225 baseline kernel build | Passed (run #57) |
+| Spes DTS candidate compilation | Passed (run #57; compile-only) |
+| Spes DTB candidate in CI artifact | Included (run #57; not hardware-validated) |
+| Advisory Devicetree schema validation | Command passed; inherited binding warnings remain |
 | Boot chain / boot image format | Not verified on the target handset |
 | Live stock DTB / DTBO comparison | Pending |
 | PM6125 regulator values and board revision | Pending verification |
@@ -23,33 +24,33 @@ This is **not** Ubuntu running inside Android, Termux, or a proot container.
 
 ### Latest CI result
 
-[Run #52 — Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44513655587) completed successfully on 2026-11-19.
+[Run #57 — Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638) completed successfully on 2026-11-20 for commit `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8`.
 
-The job passed all 12 steps, including:
+The job passed its build and collection steps, including:
 - Pinned SM6225 Mainline kernel source fetch and ARM64 kernel Image compilation.
 - Upstream FT5452 touchscreen driver and kernel-config checks.
 - Pinned Tapas reference DTB compilation (reference only; not a Spes DTB).
 - Reserved-memory source audit.
 - Compile-only Spes DTS candidate compilation.
-- Smoke artifact collection and upload.
+- Advisory `dt-validate` execution and smoke-artifact collection.
 
-Artifact: `spes-mainline-kernel-smoke-52` (18,353,579 bytes; expires 2026-11-26). The workflow is configured to include:
-- `Image` — kernel build output.
-- `sm6225-xiaomi-spes-candidate.dtb` — compile-only, unvalidated Spes DTB candidate.
-- `sm6225-xiaomi-spes.dts` — source DTS used for the candidate.
-- `kernel.config`, `kernel.release`, and `source-commit.txt`.
-- `README.txt` and `SHA256SUMS`.
+The schema-validation command exited with status 0, but its log still reports inherited SM6225/PM6125 binding mismatches. These warnings are not automatically Spes-specific defects and must not be “fixed” by guessing. The advisory step is intentionally non-blocking while the candidate is being reconciled with the exact handset.
 
-A successful compile proves build-time syntax and dependency integration only. It does **not** establish correct regulator voltages, memory layout, bootloader DTB hand-off, device compatibility, or physical boot. The artifact contains no initramfs, verified boot image, firmware bundle, or tested recovery procedure. **Do not flash any artifact from this repository.**
+Artifact: `spes-mainline-kernel-smoke-57` ([run artifacts](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638)). The artifact expired on 2026-11-27 under its seven-day retention policy.
+
+The workflow is a compile/smoke check, not a device-image or release pipeline. A successful compile proves build-time syntax and dependency integration only. It does **not** establish correct regulator voltages, memory layout, bootloader DTB hand-off, device compatibility, or physical boot. The artifact contained no initramfs, verified boot image, firmware bundle, or tested recovery procedure. **Do not flash any artifact from this repository.**
 
 ## Hardware target
 
 - Device: Xiaomi Redmi Note 11 4G (`spes`)
+- Model supplied for this project: `2201117TG`
 - SoC: Qualcomm Snapdragon 680 (SM6225)
 - CPU architecture: ARM64
 - GPU: Qualcomm Adreno 610
+- RAM / storage supplied for this project: 6 GB / 128 GB
+- Reported stock software: HyperOS `OS1.0.8.0.TGCMIXM`, Android 13
 
-Keep `spes` distinct from Redmi Note 12 4G (`tapas`). Do not assume that a Tapas device tree, boot shim, memory map, or board-specific regulator configuration is interchangeable with Spes. Different regional variants and board revisions may also require different data.
+The model and configuration above are project-provided device details, not a substitute for reading the exact board revision and live hardware description. Keep `spes` distinct from Redmi Note 12 4G (`tapas`). Do not assume that a Tapas device tree, boot shim, memory map, or board-specific regulator configuration is interchangeable with Spes. Different regional variants and board revisions may also require different data.
 
 ## Research and bring-up documents
 
@@ -63,24 +64,25 @@ Keep `spes` distinct from Redmi Note 12 4G (`tapas`). Do not assume that a Tapas
 
 ## Build
 
-The GitHub Actions workflow builds the pinned SM6225 Mainline kernel with the repository's baseline configuration, checks the upstream FT5452 driver/configuration, compiles the pinned Tapas reference DTB, audits reserved-memory source definitions, and compiles the current Spes DTS candidate.
+The GitHub Actions workflow builds the pinned SM6225 Mainline kernel with the repository's baseline configuration, checks the upstream FT5452 driver/configuration, compiles the pinned Tapas reference DTB, audits reserved-memory source definitions, compiles the current Spes DTS candidate, and runs an advisory schema validation.
 
 To run it:
 1. Open **Actions** in this repository.
 2. Select **Mainline kernel CI**.
 3. Choose **Run workflow**.
-4. After a successful run, open its summary and download the `spes-mainline-kernel-smoke-<run number>` artifact.
+4. After a successful run, open its summary and download the smoke artifact.
 
 The workflow is a smoke-build and DTS compile check, not a device image/release pipeline.
 
 ## Next blockers
 
-1. Collect the exact target handset's model, board revision, RAM, slot and boot properties.
+1. Confirm the exact board revision and RAM variant from the target handset; the reported model and 6 GB configuration are not yet backed by a live hardware inventory.
 2. Obtain the live stock FDT and DTBO read-only; compare their nodes and overlays with the candidate.
 3. Resolve the PM6125 L4/L18 rail mapping and voltages against the exact firmware and board revision. Public downstream Spes and Tapas reference sources disagree, so current candidate declarations remain provisional.
 4. Verify memory/reserved-memory, framebuffer and ramoops addresses from the live device tree.
-5. Verify boot/vendor_boot header, DTB hand-off, partition layout and a safe non-persistent test-boot method.
-6. Only then proceed to storage, display, touch, networking and Ubuntu userspace bring-up.
+5. Separate inherited schema warnings from Spes-specific schema issues using the exact pinned kernel binding set and a minimized/diffed candidate tree.
+6. Verify boot/vendor_boot header, DTB hand-off, partition layout and a safe non-persistent test-boot method.
+7. Only then proceed to storage, display, touch, networking and Ubuntu userspace bring-up.
 
 For phone-only evidence collection, see [docs/device-inventory.md](docs/device-inventory.md) and the read-only script [scripts/collect-spes-device-info.sh](scripts/collect-spes-device-info.sh). Review generated reports for personal identifiers before sharing them.
 
