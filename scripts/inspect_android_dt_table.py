@@ -65,6 +65,8 @@ def inspect(path: Path) -> dict:
         }
         if dt_size == 0 or end > total_size:
             item["fdt_error"] = "entry payload outside DT table"
+        elif dt_offset < entries_end:
+            item["fdt_error"] = "entry payload overlaps DT table metadata"
         elif dt_size < FDT_HEADER.size:
             item["fdt_error"] = "entry too small for FDT header"
         else:
