@@ -98,3 +98,16 @@ A third-party `spes` bring-up report describes boot/vendor_boot header v3 and a 
 - Commit `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8` adds an advisory `dt-validate` pass against the pinned kernel's Devicetree bindings. The check is deliberately non-blocking while the candidate DTS is still being reconciled with the target handset; its log and exit status are collected in the CI artifact.
 - Run #57 finished successfully; schema warnings remain advisory and are documented above.
 - This is a schema-validation experiment, not a replacement for the kernel's full `dt_binding_check` / `dtbs_check` workflow and not evidence of electrical safety or device bootability.
+
+
+## Selected Android-side Spes reference (2026-12-05)
+
+- [x] Select and inspect [Shaddower-26/android_device_xiaomi_spes](https://github.com/Shaddowalker-26/android_device_xiaomi_spes/tree/sixteen-qpr2) as an Android hardware/configuration reference.
+- [x] Record inspected branch `sixteen-qpr2`, commit `b5d7c2f5030e289e5b9f0d8342850edda96d08b2`.
+- [x] Audit Android `BoardConfig.mk`: header v3, separated DTBO, included DTB, `khaje.dtb` path, and Android console/earlycon clues.
+- [x] Document why Android makefiles/init/fstab/vendor HAL declarations are not directly reusable as Linux DTS, kernel drivers, or Ubuntu userspace.
+- [ ] Obtain and inspect the exact referenced `khaje.dtb` and `dtbo.img` binaries.
+- [ ] Compare the artifacts with the target handset's live stock FDT/DTBO and board revision.
+- [ ] Translate only corroborated hardware nodes into the mainline Spes DTS and validate against upstream bindings.
+
+Audit: [docs/android-spes-reference-audit.md](android-spes-reference-audit.md). The selected tree is a reference source; it is not a ready-made Linux Device Tree. No Android boot parameters, partition sizes, AVB settings, regulator values, or memory ranges are to be copied blindly into the native Linux port.
