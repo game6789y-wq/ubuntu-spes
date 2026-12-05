@@ -8,6 +8,8 @@ on:
       - ".github/workflows/kernel-build.yml"
       - "config/**"
       - "dts/**"
+      - "scripts/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -28,6 +30,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+
+      - name: Run read-only DT table parser tests
+        run: |
+          set -eux
+          python3 -m unittest discover -s tests -v
 
       - name: Install build dependencies
         run: |
