@@ -78,6 +78,18 @@ def inspect(path: Path) -> dict:
                 item["fdt_error"] = f"bad FDT magic: 0x{fdt_magic:08x}"
             elif fdt_total > dt_size or fdt_total < FDT_HEADER.size:
                 item["fdt_error"] = f"invalid FDT totalsize: {fdt_total}"
+            elif (
+                off_struct < FDT_HEADER.size
+                or off_strings < FDT_HEADER.size
+                or off_rsvmap < FDT_HEADER.size
+                or off_struct % 4
+                or off_strings % 4
+                or off_rsvmap % 8
+                or off_struct + size_struct > fdt_total
+                or off_strings + size_strings > fdt_total
+                or off_rsvmap + 16 > fdt_total
+            ):
+                item["fdt_error"] = "FDT block offsets or sizes are outside valid bounds"
             else:
                 item["fdt"] = {
                     "totalsize": fdt_total,
