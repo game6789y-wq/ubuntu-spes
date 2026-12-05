@@ -46,6 +46,19 @@ class AndroidDtTableTests(unittest.TestCase):
             "entry payload overlaps DT table metadata",
         )
 
+    def test_rejects_fdt_block_out_of_bounds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "bad-fdt.img"
+            data = bytearray(self.make_image())
+            # FDT off_dt_struct is the third 32-bit word in its header.
+            struct.pack_into(">I", data, 64 + 8, 0xFFFFFFFC)
+            image.write_bytes(data)
+            result = MODULE.inspect(image)
+        self.assertEqual(
+            result["entries"][0]["fdt_error"],
+            "FDT block offsets or sizes are outside valid bounds",
+        )
+
     def test_rejects_invalid_magic(self):
         with tempfile.TemporaryDirectory() as directory:
             image = Path(directory) / "bad.img"
