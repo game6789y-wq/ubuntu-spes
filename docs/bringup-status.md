@@ -1,6 +1,6 @@
 # Redmi Note 11 (spes) bring-up checklist
 
-This checklist is intentionally conservative. Mark an item complete only after a reproducible source inspection, CI result, or physical-device test.
+This checklist is intentionally conservative. Mark an item complete only after a reproducible source inspection, CI result, or physical-device test. User-supplied device specifications are recorded as reported facts, not treated as live hardware evidence.
 
 ## Source and build
 
@@ -22,11 +22,14 @@ This checklist is intentionally conservative. Mark an item complete only after a
 - [ ] Compare the mainline DTS with stock `spes` DTBs from the same hardware variant.
 - [x] Build the pinned Mainline source with the SM6225 baseline config (run #13 succeeded; artifact `spes-mainline-kernel-smoke-13`).
 - [x] Inspect the pmos-tapas build implementation and confirm the identical SM6225 base-config blob; record transferable diagnostics ideas and non-transferable tapas DTS/boot-shim assumptions in `sm6225-mainline-porting-plan.md`.
+- [x] Add a compile-only Spes DTS candidate build to CI (run #57); this is syntax/dependency evidence only, not a validated board description.
+- [x] Add advisory Devicetree schema validation to CI (run #57); inherited binding warnings remain and are documented.
 - [ ] Record all local patches with source links and rationale.
 
 ## Device-specific validation
 
-- [ ] Identify exact model / board revision and RAM size.
+- [x] Record the project-reported model `2201117TG`, RAM 6 GB, and storage 128 GB (user-supplied; not independently verified from the handset).
+- [ ] Confirm the exact board revision and RAM variant from the live handset.
 - [ ] Inspect bootloader version and current slot.
 - [ ] Inspect `boot`, `vendor_boot`, `dtbo`, and `vbmeta` metadata without writing to them.
 - [ ] Confirm boot image header version and DTB hand-off behavior.
@@ -67,15 +70,15 @@ Reference: [Evolution-X device_xiaomi_spes BoardConfig.mk](https://github.com/Ev
 
 A third-party `spes` bring-up report describes boot/vendor_boot header v3 and a vendor_boot DTB plus DTBO overlays for one firmware build. Use this only to guide read-only inspection on the target handset. The local boot chain, DTB selection, memory map, and RAM variant remain unverified.
 
-## Latest verified CI result (2026-11-21)
+## Latest verified CI result (2026-11-20)
 
 - Workflow run #57: [Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638)
 - Commit: `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8`
 - Overall result: **success**.
-- Job: `Build SM6225 kernel and Spes DTS candidate` — success; all build, compile, advisory validation, and artifact steps passed.
+- Job: `Build SM6225 kernel and Spes DTS candidate` — success; build, compile, advisory validation, and artifact steps completed.
 - Successful steps include pinned kernel fetch, ARM64 Image compilation, FT5452/config checks, pinned Tapas reference DTB compilation, reserved-memory source audit, compile-only `sm6225-xiaomi-spes.dtb`, and advisory `dt-validate`.
-- Artifact: [`spes-mainline-kernel-smoke-57`](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638/artifacts/14625732268) (18,355,680 bytes; expires 2026-11-27). Digest: `sha256:d41c17c5930eacf01b0481f531286576c55ffdfea6a65978eafc7728ca4f6089`.
-- The artifact contains the kernel `Image`, Spes DTB candidate, source DTS, config/release metadata, schema-validation log and exit status, source commit, warning README, and SHA256SUMS.
+- Artifact: `spes-mainline-kernel-smoke-57` (18,355,680 bytes; expired 2026-11-27 under the seven-day retention policy). Digest: `sha256:d41c17c5930eacf01b0481f531286576c55ffdfea6a65978eafc7728ca4f6089`.
+- The artifact contained the kernel `Image`, Spes DTB candidate, source DTS, config/release metadata, schema-validation log and exit status, source commit, warning README, and SHA256SUMS.
 - The advisory validation command exited with status `0`, so the CI step passed. The log still reports multiple schema mismatches in inherited SM6225/PM6125 nodes (for example pinctrl, USB PHY clocks, PMIC child-node naming, SDHCI/UFS clock lists, SMMU, IMEM, Wi-Fi, CCI, and Venus). These are not automatically proven to be Spes-specific defects and must not be “fixed” by guessing.
 - The Spes DTB remains for offline inspection only. This result does not validate regulator voltages, live DTB/DTBO matching, memory map, bootloader hand-off, hardware revision, or physical boot. No initramfs, verified boot image, firmware bundle, or tested recovery procedure is included. Do not flash the artifact.
 
@@ -93,5 +96,5 @@ A third-party `spes` bring-up report describes boot/vendor_boot header v3 and a 
 
 - Workflow run #56: [Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44523414143) completed successfully for commit `3a8e07ce2ebb32c37e53d4dc05326361255231bb`. This verifies the revised path filters and existing compile-only checks.
 - Commit `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8` adds an advisory `dt-validate` pass against the pinned kernel's Devicetree bindings. The check is deliberately non-blocking while the candidate DTS is still being reconciled with the target handset; its log and exit status are collected in the CI artifact.
-- Run #57 finished successfully; schema warnings remain advisory and were documented above.
+- Run #57 finished successfully; schema warnings remain advisory and are documented above.
 - This is a schema-validation experiment, not a replacement for the kernel's full `dt_binding_check` / `dtbs_check` workflow and not evidence of electrical safety or device bootability.
