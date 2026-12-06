@@ -10,7 +10,7 @@ This is **not** Ubuntu running inside Android, Termux, or a proot container.
 
 | Area | Status |
 |---|---|
-| Repository and GitHub Actions CI | Working |
+| Repository and GitHub Actions CI | Working; Spes-only workflow updated, awaiting fresh run |
 | SM6225 baseline kernel build | Passed (run #57) |
 | Spes DTS candidate compilation | Passed (run #57; compile-only) |
 | Spes DTB candidate in CI artifact | Included (run #57; not hardware-validated) |
@@ -24,12 +24,12 @@ This is **not** Ubuntu running inside Android, Termux, or a proot container.
 
 ### Latest CI result
 
-[Run #57 — Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638) completed successfully on 2026-11-20 for commit `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8`.
+[Run #57 — legacy Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638) completed on 2026-11-20 for commit `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8`. It is historical evidence only: that workflow applied a Tapas reference patch set before compiling the Spes DTS. It does not satisfy the new Spes-only build policy.
 
 The job passed its build and collection steps, including:
 - Pinned SM6225 Mainline kernel source fetch and ARM64 kernel Image compilation.
 - Upstream FT5452 touchscreen driver and kernel-config checks.
-- Pinned Tapas reference DTB compilation (reference only; not a Spes DTB).
+- (Removed in the updated workflow) Tapas reference DTB compilation and Tapas-only patch application.
 - Reserved-memory source audit.
 - Compile-only Spes DTS candidate compilation.
 - Advisory `dt-validate` execution and smoke-artifact collection.
@@ -37,6 +37,8 @@ The job passed its build and collection steps, including:
 The schema-validation command exited with status 0, but its log still reports inherited SM6225/PM6125 binding mismatches. These warnings are not automatically Spes-specific defects and must not be “fixed” by guessing. The advisory step is intentionally non-blocking while the candidate is being reconciled with the exact handset.
 
 Artifact: `spes-mainline-kernel-smoke-57` ([run artifacts](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638)). The artifact expired on 2026-11-27 under its seven-day retention policy.
+
+The workflow has now been changed to compile the Spes DTS directly against the pinned kernel base, without applying another device's patch series. A fresh CI run is required to validate that clean-base path.
 
 The workflow is a compile/smoke check, not a device-image or release pipeline. A successful compile proves build-time syntax and dependency integration only. It does **not** establish correct regulator voltages, memory layout, bootloader DTB hand-off, device compatibility, or physical boot. The artifact contained no initramfs, verified boot image, firmware bundle, or tested recovery procedure. **Do not flash any artifact from this repository.**
 
@@ -54,6 +56,7 @@ The model and configuration above are project-provided device details, not a sub
 
 ## Research and bring-up documents
 
+- [Source/base policy — Spes only](docs/source-base-policy.md)
 - [Mainline DTS research for SM6225 / spes](docs/mainline-dts-research.md)
 - [Spes hardware reference matrix](docs/spes-hardware-reference-matrix.md)
 - [SM6225 Mainline implementation and porting plan](docs/sm6225-mainline-porting-plan.md)
@@ -65,7 +68,7 @@ The model and configuration above are project-provided device details, not a sub
 
 ## Build
 
-The GitHub Actions workflow builds the pinned SM6225 Mainline kernel with the repository's baseline configuration, checks the upstream FT5452 driver/configuration, compiles the pinned Tapas reference DTB, audits reserved-memory source definitions, compiles the current Spes DTS candidate, and runs an advisory schema validation.
+The GitHub Actions workflow builds the pinned SM6225 kernel base with the repository's configuration, checks the upstream FT5452 driver/configuration, compiles the Spes DTS candidate directly against that same pinned base, audits reserved-memory source definitions, and runs an advisory schema validation. It must not apply patches or DTS files from other devices.
 
 To run it:
 1. Open **Actions** in this repository.
