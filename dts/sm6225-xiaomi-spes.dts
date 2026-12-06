@@ -95,12 +95,26 @@
  * ranges for this exact handset/PMIC revision. Keep regulator programming
  * inherited from the pinned SM6225/PM6125 base and do not add guessed ranges.
  * UFS/CAMSS consumers remain outside this candidate until Spes-specific
- * evidence justifies each rail and voltage.
+ * evidence justifies each rail and voltage. The inherited CAMSS node is
+ * disabled below and its unresolved supply references are removed locally;
+ * no PMIC regulator definitions or voltage values are fabricated.
  */
 
 /* PM6125 power key. */
 &pon_pwrkey {
 	status = "okay";
+};
+
+/*
+ * The pinned generic SM6225 DTSI references PM6125 L4/L18 for CAMSS,
+ * but this approved source set contains no Spes-backed regulator mapping.
+ * Disable camera bring-up and drop those inherited supply references until
+ * exact Spes rail data exists. This is intentionally not a regulator stub.
+ */
+&camss {
+	/delete-property/ vdd-csiphy-1p2-supply;
+	/delete-property/ vdd-csiphy-1p8-supply;
+	status = "disabled";
 };
 
 /*
@@ -125,7 +139,6 @@
 		interrupts = <80 IRQ_TYPE_EDGE_FALLING>;
 		reset-gpios = <&tlmm 86 GPIO_ACTIVE_LOW>;
 		vcc-supply = <&touch_avdd>;
-		iovcc-supply = <&pm6125_l9>;
 		touchscreen-size-x = <1080>;
 		touchscreen-size-y = <2400>;
 		status = "disabled";
