@@ -91,6 +91,10 @@ jobs:
           DTS_DIR=arch/arm64/boot/dts/qcom
           test -f "$DTS_DIR/sm6225.dtsi"
           test -f "$DTS_DIR/pm6125.dtsi"
+          echo "=== Pinned PM6125 regulator labels and parent nodes ==="
+          grep -nE 'pm6125_l(4|9|18)|regulators|ldo[0-9]+|s[0-9]+[0-9]+' "$DTS_DIR/pm6125.dtsi" | head -n 160 || true
+          echo "=== Pinned SM6225 unresolved PMIC supply references ==="
+          grep -nE 'pm6125_l(4|9|18)' "$DTS_DIR/sm6225.dtsi" || true
           grep -q '^CONFIG_ARCH_QCOM=y$' "$RUNNER_TEMP/kernel-out/.config"
           cp "$GITHUB_WORKSPACE/dts/sm6225-xiaomi-spes.dts" "$DTS_DIR/sm6225-xiaomi-spes.dts"
           if ! grep -qF 'sm6225-xiaomi-spes.dtb' "$DTS_DIR/Makefile"; then
