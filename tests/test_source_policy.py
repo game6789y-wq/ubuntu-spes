@@ -1,4 +1,4 @@
-"""Guard the Spes build workflow against accidental base/patch substitution."""
+"""Guard the Spes build workflow and candidate DTS source boundary."""
 
 from pathlib import Path
 import unittest
@@ -6,6 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "kernel-build.yml"
+DTS = ROOT / "dts" / "sm6225-xiaomi-spes.dts"
 PINNED_KERNEL_COMMIT = "b8463e4b9111517f89da970d1e1145b851ce8d48"
 
 
@@ -13,6 +14,7 @@ class SourceBasePolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.workflow = WORKFLOW.read_text(encoding="utf-8")
+        cls.dts = DTS.read_text(encoding="utf-8")
 
     def test_workflow_uses_the_existing_pinned_kernel_base(self):
         self.assertIn(f"KERNEL_COMMIT: {PINNED_KERNEL_COMMIT}", self.workflow)
@@ -38,6 +40,15 @@ class SourceBasePolicyTests(unittest.TestCase):
             self.workflow,
         )
         self.assertIn("qcom/sm6225-xiaomi-spes.dtb", self.workflow)
+
+    def test_candidate_does_not_program_unverified_pm6125_rails(self):
+        self.assertNotIn("&rpm_requests", self.dts)
+        self.assertNotIn("regulator-min-microvolt", self.dts)
+        self.assertNotIn("regulator-max-microvolt", self.dts)
+
+    def test_touchscreen_remains_disabled_pending_board_validation(self):
+        self.assertIn('compatible = "focaltech,ft5452";', self.dts)
+        self.assertIn('status = "disabled";', self.dts)
 
 
 if __name__ == "__main__":
