@@ -10,11 +10,11 @@ This is **not** Ubuntu running inside Android, Termux, or a proot container.
 
 | Area | Status |
 |---|---|
-| Repository and GitHub Actions CI | Working; Spes-only workflow updated, awaiting fresh run |
-| SM6225 baseline kernel build | Passed (run #57) |
-| Spes DTS candidate compilation | Passed (run #57; compile-only) |
-| Spes DTB candidate in CI artifact | Included (run #57; not hardware-validated) |
-| Advisory Devicetree schema validation | Command passed; inherited binding warnings remain |
+| Repository and Spes-only GitHub Actions CI | Passed clean-base run #63 |
+| SM6225 baseline kernel build | Passed clean-base run #63 |
+| Spes DTS candidate compilation | Passed on pinned base in run #63; compile-only |
+| Spes DTB candidate in CI artifact | Included in smoke artifact #63; not hardware-validated |
+| Advisory Devicetree schema validation | Completed in run #63; inherited binding warnings remain |
 | Boot chain / boot image format | Not verified on the target handset |
 | Live stock DTB / DTBO comparison | Pending |
 | PM6125 regulator values and board revision | Pending verification |
@@ -23,6 +23,14 @@ This is **not** Ubuntu running inside Android, Termux, or a proot container.
 | Physical-device boot | Not tested |
 
 ### Latest CI result
+
+[Run #63 — clean-base Spes Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/47609245032) completed successfully on 2026-12-06 for commit `798b3205c05b2876d4d578190976bf5dc1289ae2`. All steps passed: source fetch, ARM64 kernel Image build, FT5452/config checks, Spes DTS compilation directly on the pinned base without external-device patches, reserved-memory audit, advisory schema validation, and smoke-artifact upload.
+
+Artifact: `spes-mainline-kernel-smoke-63` (available until 2026-12-13). It is a temporary smoke-build artifact, not a verified flashable image.
+
+The schema-validation command completed, but inherited SM6225/PM6125 binding warnings remain advisory. These must not be resolved by guessing hardware values.
+
+Run #57 is legacy evidence only because its workflow applied a Tapas reference patch set before compiling the Spes DTS. Run #63 supersedes it for clean-base validation.
 
 [Run #57 — legacy Mainline kernel CI](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638) completed on 2026-11-20 for commit `9853c7265fe61856eaa0f17b7c311bfa5dabf3d8`. It is historical evidence only: that workflow applied a Tapas reference patch set before compiling the Spes DTS. It does not satisfy the new Spes-only build policy.
 
@@ -38,7 +46,7 @@ The schema-validation command exited with status 0, but its log still reports in
 
 Artifact: `spes-mainline-kernel-smoke-57` ([run artifacts](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/44726549638)). The artifact expired on 2026-11-27 under its seven-day retention policy.
 
-The workflow has now been changed to compile the Spes DTS directly against the pinned kernel base, without applying another device's patch series. A fresh CI run is required to validate that clean-base path.
+Run #63 has now validated the clean-base path: the Spes DTS compiled directly against the pinned kernel base without applying another device's patch series.
 
 The workflow is a compile/smoke check, not a device-image or release pipeline. A successful compile proves build-time syntax and dependency integration only. It does **not** establish correct regulator voltages, memory layout, bootloader DTB hand-off, device compatibility, or physical boot. The artifact contained no initramfs, verified boot image, firmware bundle, or tested recovery procedure. **Do not flash any artifact from this repository.**
 
