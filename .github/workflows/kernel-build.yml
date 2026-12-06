@@ -91,8 +91,12 @@ jobs:
           DTS_DIR=arch/arm64/boot/dts/qcom
           test -f "$DTS_DIR/sm6225.dtsi"
           test -f "$DTS_DIR/pm6125.dtsi"
-          echo "=== Pinned PM6125 regulator labels and parent nodes ==="
-          grep -nE 'pm6125_l(4|9|18)|regulators|ldo[0-9]+|s[0-9]+[0-9]+' "$DTS_DIR/pm6125.dtsi" | head -n 160 || true
+          echo "=== Full pinned PM6125 DTSI (first 260 lines) ==="
+          sed -n '1,260p' "$DTS_DIR/pm6125.dtsi"
+          echo "=== PMIC DTSI includes from pinned SM6225 source ==="
+          grep -nE '^#include [<"]pm[0-9]+[^>"]*\.dtsi[>"]' "$DTS_DIR"/sm6225*.dtsi "$DTS_DIR"/pm*.dtsi 2>/dev/null || true
+          echo "=== All PM6125 regulator labels in pinned Qualcomm DTS files ==="
+          grep -RInE 'pm6125_l[0-9]+' "$DTS_DIR" --include='*.dtsi' --include='*.dts' | head -n 240 || true
           echo "=== Pinned SM6225 unresolved PMIC supply references ==="
           grep -nE 'pm6125_l(4|9|18)' "$DTS_DIR/sm6225.dtsi" || true
           grep -q '^CONFIG_ARCH_QCOM=y$' "$RUNNER_TEMP/kernel-out/.config"
