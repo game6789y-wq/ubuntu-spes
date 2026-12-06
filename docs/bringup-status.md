@@ -28,17 +28,32 @@ handset for this source-only development phase.
 - [x] Run advisory Devicetree schema validation.
 - [x] Upload the smoke-build artifact.
 
-Evidence: [CI run #63](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/47609245032),
+Evidence: [CI run #64](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/47617379035),
 completed successfully on 2026-12-06 for workflow commit
-`798b3205c05b2876d4d578190976bf5dc1289ae2`.
+`64f5b0286bf50b1a309567f9bd82221fb11cea35`. Run #64 also executed the source-policy tests.
 
-Artifact: `spes-mainline-kernel-smoke-63`, uploaded successfully and retained
-for seven days (until 2026-12-13). It contains compile outputs for inspection;
-it is not a flashable image.
+Artifact: `spes-mainline-kernel-smoke-64`, uploaded successfully (18,355,685 bytes)
+and retained until 2026-12-13. SHA-256: `e130ec3827800fd2b05a98779f2399a45627481ae094b5c663d5e50d01d8f8d0`.
+It contains compile outputs for inspection; it is not a flashable image.
 
 The schema-validation command completed, but inherited SM6225/PM6125 binding
 warnings remain. The schema step is advisory and does not prove the candidate
 is hardware-correct.
+
+## DTS candidate audit (2026-12-06)
+
+The existing candidate was reviewed after clean-base CI #64. Its PM6125 L4/L18
+voltage override block was removed because the existing approved project inputs
+do not establish safe board-specific rail ranges. No guessed regulator voltage
+is now programmed by this DTS. The touchscreen candidate remains disabled,
+and its IRQ/power sequencing are not treated as verified. The framebuffer and
+ramoops ranges, MSM/board IDs, and bootargs remain provisional candidate data;
+they are not proof of the target handset's live memory map or bootloader hand-off.
+
+Automated source-policy tests now check that the workflow uses the pinned
+kernel base, does not apply external-device patch series, does not program
+unverified PM6125 rail ranges, and keeps the touchscreen candidate disabled.
+A new CI run is required to validate these latest DTS and test changes.
 
 ## Not yet verified
 
@@ -55,7 +70,7 @@ phone can boot the kernel or that any hardware subsystem works.
 
 ## Next source-only engineering tasks
 
-1. Audit the existing DTS candidate and configuration against the pinned base.
+1. Continue auditing the existing DTS candidate and configuration against the pinned base.
 2. Identify which candidate values are not justified by the approved project
    inputs; do not replace them with values from another device.
 3. Keep unsupported or uncertain nodes disabled and unknown values unresolved.
