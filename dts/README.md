@@ -1,3 +1,5 @@
+> **Source restriction:** implementation and Spes DTS validation must use this repository's pinned kernel base and Redmi Note 11 (`spes`) evidence only. References to Tapas or other devices in the historical notes below are not approved inputs for code, patches, or board values. The CI workflow must not apply another device's patch series before compiling Spes DTS.
+
 # Mainline DTS work area
 
 ## Current candidate
