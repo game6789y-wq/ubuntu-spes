@@ -53,7 +53,16 @@ they are not proof of the target handset's live memory map or bootloader hand-of
 Automated source-policy tests now check that the workflow uses the pinned
 kernel base, does not apply external-device patch series, does not program
 unverified PM6125 rail ranges, and keeps the touchscreen candidate disabled.
-A new CI run is required to validate these latest DTS and test changes.
+CI #66 attempted the latest DTS and policy tests. Kernel Image compilation and source-policy tests passed, but Spes DTB compilation failed because the pinned base contains unresolved PM6125 supply phandles: `pm6125_l9` in the touchscreen candidate and `pm6125_l4` / `pm6125_l18` in the inherited `sm6225.dtsi`. This is a real DTS compile failure; no DTB was produced. CI #67 adds read-only diagnostics to print the exact PM6125 regulator definitions from the pinned base before choosing a source-supported correction. Do not add guessed regulator nodes or voltage ranges.
+
+## Latest CI diagnosis
+
+- [x] Confirmed CI #66 failure is isolated to Spes DTB phandle resolution; Kernel Image and policy tests passed.
+- [x] Added read-only PM6125 DTSI diagnostics to CI #67 so the exact pinned-base regulator labels can be audited.
+- [ ] Resolve the missing PM6125 labels using only definitions supported by the pinned SM6225/PM6125 base and Spes-specific evidence.
+- [ ] Re-run DTS compile and advisory schema validation after a source-supported correction.
+
+CI #66: [workflow run](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/47637168470) — failed at DTS compile. CI #67: [workflow run](https://github.com/game6789y-wq/ubuntu-spes/actions/runs/47640408782) — diagnostic run queued at the time of this update.
 
 ## Not yet verified
 
